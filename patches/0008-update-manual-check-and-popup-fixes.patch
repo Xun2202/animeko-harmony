@@ -4,7 +4,7 @@ Date: Sun, 18 Oct 2026 04:55:21 +0000
 Subject: [PATCH] update: let manual checks work with auto-check off and fix
  the new-version popup
 
-Rebased for Animeko v6.3.0 while retaining the existing Harmony behavior.
+Keep the Harmony updater on Animeko v6.4.1 alongside the upstream server list and update result state.
 ---
  .../src/default/kotlin/AniApplication.kt      |  6 ++++
  .../androidMain/res/values-zh-rCN/strings.xml |  2 +-
@@ -18,10 +18,10 @@ Rebased for Animeko v6.3.0 while retaining the existing Harmony behavior.
  9 files changed, 69 insertions(+), 19 deletions(-)
 
 diff --git a/app/android/src/default/kotlin/AniApplication.kt b/app/android/src/default/kotlin/AniApplication.kt
-index dcf9f608e..d151452e8 100644
+index d1cda6d..7e30e8c 100644
 --- a/app/android/src/default/kotlin/AniApplication.kt
 +++ b/app/android/src/default/kotlin/AniApplication.kt
-@@ -36,6 +36,7 @@ import me.him188.ani.app.domain.torrent.service.AniTorrentService
+@@ -38,6 +38,7 @@ import me.him188.ani.app.domain.torrent.service.AniTorrentService
  import me.him188.ani.app.domain.torrent.service.HttpCacheServiceController
  import me.him188.ani.app.domain.torrent.service.PikPakCacheServiceController
  import me.him188.ani.app.domain.torrent.service.TorrentServiceConnectionManager
@@ -29,7 +29,7 @@ index dcf9f608e..d151452e8 100644
  import me.him188.ani.app.platform.AndroidLoggingConfigurator
  import me.him188.ani.app.platform.AppStartupTasks
  import me.him188.ani.app.platform.JvmLogHelper
-@@ -149,6 +150,11 @@ class AniApplication : Application() {
+@@ -154,6 +155,11 @@ class AniApplication : Application() {
          startupTimeMonitor.mark(StepName.Modules)
  
          val koin = getKoin()
@@ -42,10 +42,10 @@ index dcf9f608e..d151452e8 100644
  
          // torrent_cache rows carry no engine; MediaCacheSave.engine says which engine owns a media.
 diff --git a/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml b/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml
-index 6999e7ea1..092c7f450 100644
+index c93d7a3..7edba6e 100644
 --- a/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml
 +++ b/app/shared/app-lang/src/androidMain/res/values-zh-rCN/strings.xml
-@@ -644,7 +644,7 @@
+@@ -661,7 +661,7 @@
      <!-- NewVersionPopupCard -->
      <string name="settings_update_popup_new_version">新版本</string>
      <string name="settings_update_popup_see_details">查看详情</string>
@@ -55,10 +55,10 @@ index 6999e7ea1..092c7f450 100644
      <string name="settings_update_popup_downloading">正在下载更新</string>
      <string name="settings_update_popup_installing">正在安装更新</string>
 diff --git a/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml b/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml
-index 5c0984efc..6f9d4ad86 100644
+index c4c6813..2ada903 100644
 --- a/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml
 +++ b/app/shared/app-lang/src/androidMain/res/values-zh-rHK/strings.xml
-@@ -599,7 +599,7 @@
+@@ -616,7 +616,7 @@
      <!-- NewVersionPopupCard -->
      <string name="settings_update_popup_new_version">新版本</string>
      <string name="settings_update_popup_see_details">查看詳情</string>
@@ -68,10 +68,10 @@ index 5c0984efc..6f9d4ad86 100644
      <string name="settings_update_popup_downloading">正在下載更新</string>
      <string name="settings_update_popup_installing">正在安裝更新</string>
 diff --git a/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml b/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml
-index 7021cc94a..5907c8166 100644
+index a5fb9b9..52440d8 100644
 --- a/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml
 +++ b/app/shared/app-lang/src/androidMain/res/values-zh-rTW/strings.xml
-@@ -599,7 +599,7 @@
+@@ -616,7 +616,7 @@
      <!-- NewVersionPopupCard -->
      <string name="settings_update_popup_new_version">新版本</string>
      <string name="settings_update_popup_see_details">查看詳情</string>
@@ -81,10 +81,10 @@ index 7021cc94a..5907c8166 100644
      <string name="settings_update_popup_downloading">正在下載更新</string>
      <string name="settings_update_popup_installing">正在安裝更新</string>
 diff --git a/app/shared/app-lang/src/androidMain/res/values/strings.xml b/app/shared/app-lang/src/androidMain/res/values/strings.xml
-index 490e4350d..782e24b9c 100644
+index 63e9d27..dfbaedd 100644
 --- a/app/shared/app-lang/src/androidMain/res/values/strings.xml
 +++ b/app/shared/app-lang/src/androidMain/res/values/strings.xml
-@@ -596,7 +596,7 @@
+@@ -613,7 +613,7 @@
      <!-- NewVersionPopupCard -->
      <string name="settings_update_popup_new_version">New Version</string>
      <string name="settings_update_popup_see_details">See details</string>
@@ -94,7 +94,7 @@ index 490e4350d..782e24b9c 100644
      <string name="settings_update_popup_downloading">Downloading Update</string>
      <string name="settings_update_popup_installing">Installing Update</string>
 diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt
-index fa66c3b34..697c532b0 100644
+index fa66c3b..697c532 100644
 --- a/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt
 +++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/settings/tabs/app/AppSettingsTab.kt
 @@ -174,8 +174,10 @@ import me.him188.ani.app.ui.settings.rendering.guessReleaseClass
@@ -145,10 +145,10 @@ index fa66c3b34..697c532b0 100644
                          Text(stringResource(Lang.settings_update_check))
                      }
 diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/AppUpdateViewModel.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/AppUpdateViewModel.kt
-index cfcdd11ca..c22f9adbd 100644
+index 339c834..bec81e7 100644
 --- a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/AppUpdateViewModel.kt
 +++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/AppUpdateViewModel.kt
-@@ -141,25 +141,29 @@ open class AppUpdateViewModel : AbstractViewModel(), KoinComponent {
+@@ -156,25 +156,29 @@ open class AppUpdateViewModel(
                  return // 1 小时内检查过
              }
  
@@ -184,9 +184,9 @@ index cfcdd11ca..c22f9adbd 100644
 -                }
                  logger.info { "Checking latest version, updateSettings=${updateSettings}" }
  
-                 updateChecker.checkLatestVersion(updateSettings.releaseClass)
+                 updateChecker.checkLatestVersion(updateSettings.releaseClass).also {
 diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/HarmonyForkUpdates.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/HarmonyForkUpdates.kt
-index bdb551aec..90b99fa33 100644
+index bdb551a..90b99fa 100644
 --- a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/HarmonyForkUpdates.kt
 +++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/HarmonyForkUpdates.kt
 @@ -96,16 +96,39 @@ internal suspend fun HttpClient.getHarmonyForkLatestVersion(
@@ -233,7 +233,7 @@ index bdb551aec..90b99fa33 100644
   * Picks the APK for this device first and the universal APK as a fallback. Release assets are named
   * `ani-<version>-<abi>.apk`, matching the official release layout.
 diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/NewVersionDialog.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/NewVersionDialog.kt
-index a1bc87925..3659d08af 100644
+index a1bc879..3659d08 100644
 --- a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/NewVersionDialog.kt
 +++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/NewVersionDialog.kt
 @@ -11,6 +11,8 @@ package me.him188.ani.app.ui.update

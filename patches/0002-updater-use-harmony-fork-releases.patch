@@ -4,7 +4,7 @@ Date: Sun, 18 Oct 2026 04:55:20 +0000
 Subject: [PATCH] feat(update): check the Harmony fork's GitHub releases for
  -harmony builds
 
-Rebased for Animeko v6.3.0 while retaining the existing Harmony behavior.
+Keep the Harmony updater on Animeko v6.4.1 alongside the upstream server list and update result state.
 ---
  .../kotlin/ui/update/HarmonyForkUpdates.kt    | 126 ++++++++++++++++++
  .../kotlin/ui/update/UpdateChecker.kt         |   7 +
@@ -14,7 +14,7 @@ Rebased for Animeko v6.3.0 while retaining the existing Harmony behavior.
 
 diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/HarmonyForkUpdates.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/HarmonyForkUpdates.kt
 new file mode 100644
-index 000000000..bdb551aec
+index 0000000..bdb551a
 --- /dev/null
 +++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/HarmonyForkUpdates.kt
 @@ -0,0 +1,126 @@
@@ -145,10 +145,10 @@ index 000000000..bdb551aec
 +// GitHub returns ISO-8601 timestamps; the date part is all the UI shows.
 +private fun formatGitHubDate(publishedAt: String?): String = publishedAt.orEmpty().take(10)
 diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateChecker.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateChecker.kt
-index 63ea4d890..d496817e4 100644
+index 9b358db..d139c10 100644
 --- a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateChecker.kt
 +++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateChecker.kt
-@@ -41,6 +41,13 @@ class UpdateChecker {
+@@ -47,6 +47,13 @@ class UpdateChecker(
          HttpClient(getPlatformKtorEngine()) {
              expectSuccess = true
          }.use { client ->
@@ -160,10 +160,10 @@ index 63ea4d890..d496817e4 100644
 +            }
 +
              withExceptionCollector {
-                 return kotlin.runCatching {
-                     client.getVersionFromAniServer("https://danmaku-global.myani.org/", currentVersion, releaseClass)
+                 for (baseUrl in serverUrls) {
+                     try {
 diff --git a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateNotifierHost.kt b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateNotifierHost.kt
-index 763e06980..d1c2179ae 100644
+index 763e069..d1c2179 100644
 --- a/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateNotifierHost.kt
 +++ b/app/shared/ui-settings/src/commonMain/kotlin/ui/update/UpdateNotifierHost.kt
 @@ -151,8 +151,9 @@ fun BoxScope.UpdateNotifier(

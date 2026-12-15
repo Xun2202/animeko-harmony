@@ -3,7 +3,7 @@ From: Xun2202 <98207886+Xun2202@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 04:55:21 +0000
 Subject: [PATCH] android: use a dedicated applicationId for the Harmony build
 
-Rebased for Animeko v6.3.0 while retaining the existing Harmony behavior.
+Anchor the application ID to defaultConfig without depending on the compile SDK DSL.
 ---
  app/android/build.gradle.kts                      | 2 +-
  app/shared/src/androidMain/res/values/strings.xml | 2 +-
@@ -11,41 +11,29 @@ Rebased for Animeko v6.3.0 while retaining the existing Harmony behavior.
  3 files changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/app/android/build.gradle.kts b/app/android/build.gradle.kts
-index f7b959704..c71fd5493 100644
+index 44d7e26..a86966f 100644
 --- a/app/android/build.gradle.kts
 +++ b/app/android/build.gradle.kts
-@@ -37,7 +37,7 @@ android {
-     namespace = "me.him188.ani.android"
-     compileSdk = getIntProperty("android.compile.sdk")
+@@ -39,3 +39,3 @@ android {
      defaultConfig {
 -        applicationId = "me.him188.ani"
 +        applicationId = "me.him188.ani.harmony"
          minSdk = getIntProperty("android.min.sdk")
-         targetSdk = getIntProperty("android.compile.sdk")
-         versionCode = getIntProperty("android.version.code")
 diff --git a/app/shared/src/androidMain/res/values/strings.xml b/app/shared/src/androidMain/res/values/strings.xml
-index bbf21538d..a2d648684 100644
+index bbf2153..a2d6486 100644
 --- a/app/shared/src/androidMain/res/values/strings.xml
 +++ b/app/shared/src/androidMain/res/values/strings.xml
-@@ -9,7 +9,7 @@
- 
- <resources>
+@@ -11,3 +11,3 @@
      <string name="app_name">Animeko</string>
 -    <string name="app_package" translatable="false">me.him188.ani</string>
 +    <string name="app_package" translatable="false">me.him188.ani.harmony</string>
      <string name="service_torrent_engine_description">Animeko BT engine foreground service</string>
-     <string name="app_service_title_text_idle">No download tasks</string>
-     <string name="app_service_title_text_working">Downloading %1$d resource(s)</string>
 diff --git a/utils/build-config/build.gradle.kts b/utils/build-config/build.gradle.kts
-index 68f73c405..ce8570ae2 100644
+index 68f73c4..ce8570a 100644
 --- a/utils/build-config/build.gradle.kts
 +++ b/utils/build-config/build.gradle.kts
-@@ -27,7 +27,7 @@ android {
- 
-     buildTypes {
+@@ -29,3 +29,3 @@ android {
          release {
 -            buildConfigField("String", "APP_APPLICATION_ID", "\"${idGroup}\"")
 +            buildConfigField("String", "APP_APPLICATION_ID", "\"${idGroup}.harmony\"")
          }
- 
-         debug {
